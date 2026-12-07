@@ -119,7 +119,7 @@ Or as a Claude Code plugin: `/plugin marketplace add rios0rios0/guide`
 
 ### Repository Characteristics
 - **Type**: Documentation repository (not traditional software)
-- **Primary content**: 80+ Markdown files across 25+ directories
+- **Primary content**: Markdown standards pages under `Agile-&-Culture/`, `Life-Cycle/`, `Code-Style/`, and `Cookbooks/`
 - **Build output**: GitHub Wiki synchronization + AI rule files for Claude Code, Cursor, Codex, and GitHub Copilot (on `generated` branch)
 - **Dependencies**: Go 1.26.2 for update-wiki and generate-ai-rules
 - **Tests**: Both Go modules include test files (`*_test.go`)
