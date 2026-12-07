@@ -76,9 +76,10 @@ them before the generic ones.
 ### Commands a reviewer should be able to quote
 
 ```bash
-# the docs themselves have no build step; check that no two Markdown files
-# share a base name (a wiki page-name collision):
-find . -name '*.md' -not -path './.git/*' -printf '%f\n' | sort | uniq -d
+# the docs themselves have no build step; check that no two published Markdown
+# files share a base name (a wiki page-name collision). update-wiki does not
+# publish .github/, so its SKILL.md files are left out:
+find . -name '*.md' -not -path './.git/*' -not -path './.github/*' -printf '%f\n' | sort | uniq -d
 
 # the two Go tools under .github/workflows/ ARE built and tested — run these
 # when a change touches update-wiki/ or generate-ai-rules/ (Go source, config,
