@@ -13,6 +13,13 @@ nothing.
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-09
+
+### Changed
+
+- refreshed the `code-review` skill so its wiki page-name collision check skips `.github/`, which `update-wiki` never publishes, corrected the content description in `.github/copilot-instructions.md`, and added the `generate-ai-rules` build and test steps to `CONTRIBUTING.md`
+- updated the shared ignore rules of `rios0rios0/pipelines` in `.gitignore`
+
 ## [0.7.4] - 2026-11-16
 
 ### Fixed
