@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'refreshed the `code-review` skill so its wiki page-name collision check skips `.github/`, which `update-wiki` never publishes, corrected the content description in `.github/copilot-instructions.md`, and added the `generate-ai-rules` build and test steps to `CONTRIBUTING.md`'
-time: '2026-12-07T08:13:38.024205383Z'
