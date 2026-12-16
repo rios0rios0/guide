@@ -13,6 +13,12 @@ nothing.
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-16
+
+### Changed
+
+- changed the wiki sync to check out and push the wiki with the job's own token instead of a personal access token, so the repository no longer needs the `GH_PAT` secret
+
 ## [0.7.5] - 2026-12-09
 
 ### Changed
