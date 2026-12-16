@@ -9,6 +9,9 @@ on:
 jobs:
   update:
     runs-on: 'ubuntu-latest'
+    # the job's own token pushes to this repository's wiki, so no personal access token is needed
+    permissions:
+      contents: 'write'
     env:
       PROJECT_PATH: '.github/workflows/update-wiki'
 
@@ -22,7 +25,7 @@ jobs:
         uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' # v7.0.1
         with:
           path: 'wiki'
-          token: ${{ secrets.GH_PAT }}
+          token: ${{ github.token }}
           repository: ${{ github.repository }}.wiki
 
       - name: 'Set Up Go'
@@ -42,13 +45,11 @@ jobs:
           ./$PROJECT_PATH/update-wiki
 
       - name: 'Commit and Push Changes'
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
+        # pushes with the credentials 'Checkout Wiki' left on this checkout: the job's own token
         run: |
           cd wiki
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git remote set-url origin https://x-access-token:${GH_PAT}@github.com/${{ github.repository }}.wiki.git
           git add .
           git commit --amend --message "chore(update): updated wiki with latest changes from main branch"
           git push origin master --force
