@@ -5,96 +5,59 @@ import "testing"
 const testBaseURL = "https://raw.githubusercontent.com/wiki/rios0rios0/guide"
 
 func TestReplaceLinks(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
+	type linkTest struct{ name, input, expected string }
+
+	// unchanged is the test of a line that must come out exactly as it went in
+	unchanged := func(name, line string) linkTest {
+		return linkTest{name: name, input: line, expected: line}
+	}
+
+	tests := []linkTest{
+		{"link without directory path", "- [Home](Home.md)", "- [Home](Home)"},
+		{"link without directory path (Onboarding)", "- [Onboarding](Onboarding.md)", "- [Onboarding](Onboarding)"},
+		{"link with single directory", "- [PDCA](Agile-&-Culture/PDCA.md)", "- [PDCA](PDCA)"},
 		{
-			name:     "link without directory path",
-			input:    "- [Home](Home.md)",
-			expected: "- [Home](Home)",
+			"link with nested directory",
+			"- [Backend](Life-Cycle/Architecture/Backend-Design.md)",
+			"- [Backend](Backend-Design)",
+		},
+		unchanged("external link unchanged", "- [Google](https://google.com)"),
+		unchanged("external link with .md unchanged", "- [Docs](https://example.com/page.md)"),
+		{
+			"link with anchor keeps the anchor",
+			"See [Ticket Reference](Life-Cycle/Git-Flow.md#ticket-reference).",
+			"See [Ticket Reference](Git-Flow#ticket-reference).",
 		},
 		{
-			name:     "link without directory path (Onboarding)",
-			input:    "- [Onboarding](Onboarding.md)",
-			expected: "- [Onboarding](Onboarding)",
+			"relative link with anchor keeps the anchor",
+			"Use the [operations vocabulary](../../Code-Style.md#operations-vocabulary).",
+			"Use the [operations vocabulary](Code-Style#operations-vocabulary).",
+		},
+		unchanged("external link with anchor unchanged", "- [Docs](https://example.com/page.md#section)"),
+		unchanged("anchor-only link unchanged", "See [Writing Rules](#writing-rules)."),
+		{
+			"filename with parentheses and anchor",
+			"- [PEP 8](Code-Style/Python/Styling-and-Formatting-(PEP-8).md#imports)",
+			"- [PEP 8](Styling-and-Formatting-(PEP-8)#imports)",
 		},
 		{
-			name:     "link with single directory",
-			input:    "- [PDCA](Agile-&-Culture/PDCA.md)",
-			expected: "- [PDCA](PDCA)",
+			"multiple links on one line",
+			"See [Home](Home.md) and [Tests](Life-Cycle/Tests.md) for details.",
+			"See [Home](Home) and [Tests](Tests) for details.",
+		},
+		unchanged("link without .md unchanged", "- [Home](Home)"),
+		{"link with special characters in path", "- [CI & CD](Life-Cycle/CI-&-CD.md)", "- [CI & CD](CI-&-CD)"},
+		{
+			"link with parentheses in filename",
+			"- [PEP 8](Code-Style/Python/Styling-and-Formatting-(PEP-8).md)",
+			"- [PEP 8](Styling-and-Formatting-(PEP-8))",
 		},
 		{
-			name:     "link with nested directory",
-			input:    "- [Backend](Life-Cycle/Architecture/Backend-Design.md)",
-			expected: "- [Backend](Backend-Design)",
+			"inline link within paragraph text",
+			"Refer to the [Backend Design](Life-Cycle/Architecture/Backend-Design.md) section.",
+			"Refer to the [Backend Design](Backend-Design) section.",
 		},
-		{
-			name:     "external link unchanged",
-			input:    "- [Google](https://google.com)",
-			expected: "- [Google](https://google.com)",
-		},
-		{
-			name:     "external link with .md unchanged",
-			input:    "- [Docs](https://example.com/page.md)",
-			expected: "- [Docs](https://example.com/page.md)",
-		},
-		{
-			name:     "link with anchor keeps the anchor",
-			input:    "See [Ticket Reference](Life-Cycle/Git-Flow.md#ticket-reference).",
-			expected: "See [Ticket Reference](Git-Flow#ticket-reference).",
-		},
-		{
-			name:     "relative link with anchor keeps the anchor",
-			input:    "Use the [operations vocabulary](../../Code-Style.md#operations-vocabulary).",
-			expected: "Use the [operations vocabulary](Code-Style#operations-vocabulary).",
-		},
-		{
-			name:     "external link with anchor unchanged",
-			input:    "- [Docs](https://example.com/page.md#section)",
-			expected: "- [Docs](https://example.com/page.md#section)",
-		},
-		{
-			name:     "anchor-only link unchanged",
-			input:    "See [Writing Rules](#writing-rules).",
-			expected: "See [Writing Rules](#writing-rules).",
-		},
-		{
-			name:     "filename with parentheses and anchor",
-			input:    "- [PEP 8](Code-Style/Python/Styling-and-Formatting-(PEP-8).md#imports)",
-			expected: "- [PEP 8](Styling-and-Formatting-(PEP-8)#imports)",
-		},
-		{
-			name:     "multiple links on one line",
-			input:    "See [Home](Home.md) and [Tests](Life-Cycle/Tests.md) for details.",
-			expected: "See [Home](Home) and [Tests](Tests) for details.",
-		},
-		{
-			name:     "link without .md unchanged",
-			input:    "- [Home](Home)",
-			expected: "- [Home](Home)",
-		},
-		{
-			name:     "link with special characters in path",
-			input:    "- [CI & CD](Life-Cycle/CI-&-CD.md)",
-			expected: "- [CI & CD](CI-&-CD)",
-		},
-		{
-			name:     "link with parentheses in filename",
-			input:    "- [PEP 8](Code-Style/Python/Styling-and-Formatting-(PEP-8).md)",
-			expected: "- [PEP 8](Styling-and-Formatting-(PEP-8))",
-		},
-		{
-			name:     "inline link within paragraph text",
-			input:    "Refer to the [Backend Design](Life-Cycle/Architecture/Backend-Design.md) section.",
-			expected: "Refer to the [Backend Design](Backend-Design) section.",
-		},
-		{
-			name:     "wiki image syntax not affected",
-			input:    "[[https://example.com/image.png]]",
-			expected: "[[https://example.com/image.png]]",
-		},
+		unchanged("wiki image syntax not affected", "[[https://example.com/image.png]]"),
 	}
 
 	for _, tt := range tests {

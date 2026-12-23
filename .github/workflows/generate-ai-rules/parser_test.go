@@ -3,11 +3,7 @@ package main
 import "testing"
 
 func TestStripImages(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
+	runTransformTests(t, stripImages, []transformTest{
 		{
 			name:     "standalone image line removed",
 			input:    "before\n![](.assets/flow.png)\nafter",
@@ -18,89 +14,39 @@ func TestStripImages(t *testing.T) {
 			input:    "![Architecture](.assets/arch.png)",
 			expected: "",
 		},
-		{
-			name:     "external image preserved",
-			input:    "![logo](https://example.com/logo.png)",
-			expected: "![logo](https://example.com/logo.png)",
-		},
+		unchanged("external image preserved", "![logo](https://example.com/logo.png)"),
 		{
 			name:     "table row with only images becomes empty and is removed",
 			input:    "| header1 | header2 |\n|:---:|:---:|\n| ![](.assets/a.png) | ![](.assets/b.png) |",
 			expected: "| header1 | header2 |\n|:---:|:---:|",
 		},
-		{
-			name:     "text without images unchanged",
-			input:    "This is a regular paragraph.",
-			expected: "This is a regular paragraph.",
-		},
+		unchanged("text without images unchanged", "This is a regular paragraph."),
 		{
 			name:     "mixed line keeps text removes image",
 			input:    "See this diagram: ![diagram](.assets/d.png) for details",
 			expected: "See this diagram:  for details",
 		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// given
-			input := tt.input
-
-			// when
-			result := stripImages(input)
-
-			// then
-			if result != tt.expected {
-				t.Errorf("stripImages()\n  got:  %q\n  want: %q", result, tt.expected)
-			}
-		})
-	}
+	})
 }
 
 func TestStripReferences(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
+	runTransformTests(t, stripReferences, []transformTest{
 		{
 			name:     "removes references section at end",
 			input:    "# Title\n\nContent here.\n\n## References\n\n- [Link](https://example.com)\n- [Other](https://other.com)\n",
 			expected: "# Title\n\nContent here.\n",
 		},
-		{
-			name:     "no references section unchanged",
-			input:    "# Title\n\nContent only.\n",
-			expected: "# Title\n\nContent only.\n",
-		},
+		unchanged("no references section unchanged", "# Title\n\nContent only.\n"),
 		{
 			name:     "references with extra whitespace",
 			input:    "Content.\n\n## References\n\n- link\n",
 			expected: "Content.\n",
 		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// given
-			input := tt.input
-
-			// when
-			result := stripReferences(input)
-
-			// then
-			if result != tt.expected {
-				t.Errorf("stripReferences()\n  got:  %q\n  want: %q", result, tt.expected)
-			}
-		})
-	}
+	})
 }
 
 func TestStripFootnotes(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
+	runTransformTests(t, stripFootnotes, []transformTest{
 		{
 			name:     "inline footnote references removed",
 			input:    "Clean Architecture[^1] is important[^2].",
@@ -111,35 +57,12 @@ func TestStripFootnotes(t *testing.T) {
 			input:    "Text here.\n\n[^1]: Some reference link\n[^2]: Another reference\n",
 			expected: "Text here.\n\n\n\n",
 		},
-		{
-			name:     "no footnotes unchanged",
-			input:    "Regular text without footnotes.",
-			expected: "Regular text without footnotes.",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// given
-			input := tt.input
-
-			// when
-			result := stripFootnotes(input)
-
-			// then
-			if result != tt.expected {
-				t.Errorf("stripFootnotes()\n  got:  %q\n  want: %q", result, tt.expected)
-			}
-		})
-	}
+		unchanged("no footnotes unchanged", "Regular text without footnotes."),
+	})
 }
 
 func TestTransformLinks(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
+	runTransformTests(t, transformLinks, []transformTest{
 		{
 			name:     "internal link converted to text",
 			input:    "See the [Backend Design](Life-Cycle/Architecture/Backend-Design.md) section.",
@@ -150,16 +73,8 @@ func TestTransformLinks(t *testing.T) {
 			input:    "Refer to [Code Style](../Code-Style.md) guide.",
 			expected: "Refer to Code Style guide.",
 		},
-		{
-			name:     "external link unchanged",
-			input:    "See [Effective Go](https://go.dev/doc/effective_go) for details.",
-			expected: "See [Effective Go](https://go.dev/doc/effective_go) for details.",
-		},
-		{
-			name:     "external .md link unchanged",
-			input:    "See [Docs](https://example.com/page.md) here.",
-			expected: "See [Docs](https://example.com/page.md) here.",
-		},
+		unchanged("external link unchanged", "See [Effective Go](https://go.dev/doc/effective_go) for details."),
+		unchanged("external .md link unchanged", "See [Docs](https://example.com/page.md) here."),
 		{
 			name:     "multiple internal links",
 			input:    "See [A](a.md) and [B](b.md) here.",
@@ -170,30 +85,11 @@ func TestTransformLinks(t *testing.T) {
 			input:    "See [PEP 8](Code-Style/Python/Styling-and-Formatting-(PEP-8).md).",
 			expected: "See PEP 8.",
 		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// given
-			input := tt.input
-
-			// when
-			result := transformLinks(input)
-
-			// then
-			if result != tt.expected {
-				t.Errorf("transformLinks()\n  got:  %q\n  want: %q", result, tt.expected)
-			}
-		})
-	}
+	})
 }
 
 func TestStripSubPageLinks(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
+	runTransformTests(t, stripSubPageLinks, []transformTest{
 		{
 			name:     "bullet list of internal links removed",
 			input:    "Overview:\n\n- [Conventions](GoLang/GoLang-Conventions.md)\n- [Testing](GoLang/GoLang-Testing.md)\n\nNext section.",
@@ -204,40 +100,13 @@ func TestStripSubPageLinks(t *testing.T) {
 			input:    "- [Backend Design](Architecture/Backend-Design.md) -- Layers and actors\n",
 			expected: "\n",
 		},
-		{
-			name:     "external link bullet preserved",
-			input:    "- [Google](https://google.com)\n",
-			expected: "- [Google](https://google.com)\n",
-		},
-		{
-			name:     "inline link not affected",
-			input:    "See the [Backend Design](Architecture/Backend-Design.md) section.\n",
-			expected: "See the [Backend Design](Architecture/Backend-Design.md) section.\n",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// given
-			input := tt.input
-
-			// when
-			result := stripSubPageLinks(input)
-
-			// then
-			if result != tt.expected {
-				t.Errorf("stripSubPageLinks()\n  got:  %q\n  want: %q", result, tt.expected)
-			}
-		})
-	}
+		unchanged("external link bullet preserved", "- [Google](https://google.com)\n"),
+		unchanged("inline link not affected", "See the [Backend Design](Architecture/Backend-Design.md) section.\n"),
+	})
 }
 
 func TestCollapseWhitespace(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
+	runTransformTests(t, collapseWhitespace, []transformTest{
 		{
 			name:     "multiple blank lines collapsed to single blank line",
 			input:    "line1\n\n\n\n\nline2",
@@ -253,22 +122,7 @@ func TestCollapseWhitespace(t *testing.T) {
 			input:    "content\n\n\n",
 			expected: "content\n",
 		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// given
-			input := tt.input
-
-			// when
-			result := collapseWhitespace(input)
-
-			// then
-			if result != tt.expected {
-				t.Errorf("collapseWhitespace()\n  got:  %q\n  want: %q", result, tt.expected)
-			}
-		})
-	}
+	})
 }
 
 func TestMergeContents(t *testing.T) {
@@ -316,11 +170,7 @@ func TestMergeContents(t *testing.T) {
 }
 
 func TestTransformContent(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
+	runTransformTests(t, transformContent, []transformTest{
 		{
 			name: "full pipeline on realistic content",
 			input: `# Go
@@ -363,19 +213,37 @@ The [Go Proverbs](https://go-proverbs.github.io/) capture the design philosophy.
 Clean Architecture is key.
 `,
 		},
-	}
+	})
+}
 
+// transformTest is a piece of Markdown and what a transformation must make of it.
+type transformTest struct {
+	name     string
+	input    string
+	expected string
+}
+
+// unchanged is the test of content that a transformation must leave as it is.
+func unchanged(name, content string) transformTest {
+	return transformTest{name: name, input: content, expected: content}
+}
+
+// runTransformTests checks what transform makes of the input of every test.
+// Both t.Helper calls are needed for a failure to point at the calling test.
+func runTransformTests(t *testing.T, transform func(string) string, tests []transformTest) {
+	t.Helper()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Helper()
 			// given
 			input := tt.input
 
 			// when
-			result := transformContent(input)
+			result := transform(input)
 
 			// then
 			if result != tt.expected {
-				t.Errorf("transformContent()\n  got:  %q\n  want: %q", result, tt.expected)
+				t.Errorf("unexpected content\n  got:  %q\n  want: %q", result, tt.expected)
 			}
 		})
 	}

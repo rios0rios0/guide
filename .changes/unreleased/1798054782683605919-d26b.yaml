@@ -1,0 +1,3 @@
+kind: 'Fixed'
+body: 'fixed the duplicated test code that failed the SonarCloud quality gate on `main`: the seven transformation tests of `generate-ai-rules` now share one loop, the link tests of `update-wiki` use compact rows, and both write a text that must stay unchanged only once, with the same cases and expected results as before'
+time: '2026-12-23T19:39:42.683449344Z'
