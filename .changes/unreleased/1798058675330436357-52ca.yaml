@@ -1,0 +1,3 @@
+kind: 'Changed'
+body: 'changed SonarQube Cloud to read the `*_test.go` files of the two Go programs as tests, through `.sonarcloud.properties`, so that a table of test cases no longer counts as duplicated production code'
+time: '2026-12-23T20:44:35.330004486Z'
