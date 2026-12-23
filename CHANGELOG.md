@@ -13,6 +13,16 @@ nothing.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-23
+
+### Added
+
+- added `.github/CODEOWNERS` naming `@rios0rios0` the code owner of every path, so the code-owner review the default branch requires needs the owner's approval
+
+### Changed
+
+- changed the wiki sync to check out and push the wiki with the job's own token instead of a personal access token, so the repository no longer needs the `GH_PAT` secret
+
 ## [0.7.5] - 2026-12-09
 
 ### Changed
