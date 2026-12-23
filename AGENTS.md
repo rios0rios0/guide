@@ -48,6 +48,7 @@ The generated rule directories (`claude/`, `cursor/`, `codex/`, `copilot/`) do *
 
 - **`update-wiki`** (`.github/workflows/update-wiki/main.go`): Converts relative markdown links to Wiki-flat format (preserving any `#anchor` fragment) and resolves image paths to GitHub raw content URLs.
 - **`generate-ai-rules`** (`.github/workflows/generate-ai-rules/`): Parses documentation, extracts sections, and formats them into AI-assistant-specific rule files. `config.go` lists each rule file's source docs by path, so renaming or moving one of those docs means updating it. Tests cover the parser, formatter, and `main`; `scaffold_test.go` compiles and runs the Go examples in `commands/scaffold-go-project.md`, so `go test ./...` fails when those examples break.
+- **`.sonarcloud.properties`**: tells SonarQube Cloud that `*_test.go` files are tests, so their tables do not count as duplicated code
 
 ### Static Assets (on `main`)
 
