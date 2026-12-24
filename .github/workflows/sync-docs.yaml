@@ -9,6 +9,9 @@ on:
 jobs:
   check:
     runs-on: 'ubuntu-latest'
+    # the checkout is all the job's token is for: the script only compares three Markdown files
+    permissions:
+      contents: 'read'
 
     steps:
       - name: 'Checkout'
