@@ -1,0 +1,3 @@
+kind: 'Security'
+body: 'restricted the `GITHUB_TOKEN` of the `sync-docs.yaml` workflow to `contents: read`, all it needs to check out the pages it compares, instead of the repository''s default'
+time: '2026-12-24T03:56:12.844897957Z'
