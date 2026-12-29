@@ -59,9 +59,10 @@ the change. They are produced on a schedule by the team's automation and use a d
 | **Configuration and documentation refreshes** | [config-automation](https://github.com/rios0rios0/config-automation) | `chore/config-and-docs-refresh` | `chore(refresh)` |
 
 The exemption follows the change, not the author: a person upgrading a dependency or cutting a
-release by hand uses the same scope. Only the ticket is waived -- format, past tense, changelog
-entry, PR, and review all still apply. Any other ticketless work either gets a ticket, or uses a
-short descriptive scope on a project with no ticket management system at all (`fix(input-mask): ...`).
+release by hand uses the same scope. Only the ticket is waived here -- format, past tense, PR, and
+review all still apply, and the changelog entry has its own exceptions (see Automated Branches in the
+Documentation rule). Any other ticketless work either gets a ticket, or uses a short descriptive scope
+on a project with no ticket management system at all (`fix(input-mask): ...`).
 
 ## Operation: Rebase Feature Branch onto Main
 
