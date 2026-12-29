@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Documentation & Change Control
 
-> **TL;DR:** Every project must maintain a `README.md` and a `CHANGELOG.md`. *How* the changelog is written depends on the project: one that uses [chlog](https://github.com/luizjhonata/chlog) writes a YAML fragment per change under `.changes/unreleased/` and never edits `CHANGELOG.md` by hand; one that has not adopted chlog edits the `[Unreleased]` section of `CHANGELOG.md` directly. Either way the changelog entry ships with the change -- **always** -- and README and other docs (e.g., `.github/copilot-instructions.md`) are updated **whenever behavior, configuration, or architecture changes**.
+> **TL;DR:** Every project must maintain a `README.md` and a `CHANGELOG.md`. *How* the changelog is written depends on the project: one that uses [chlog](https://github.com/luizjhonata/chlog) writes a YAML fragment per change under `.changes/unreleased/` and never edits `CHANGELOG.md` by hand; one that has not adopted chlog edits the `[Unreleased]` section of `CHANGELOG.md` directly. Either way the changelog entry ships with the change -- **always**, except on the [automated branches](#automated-branches) listed below -- and README and other docs (e.g., `.github/copilot-instructions.md`) are updated **whenever behavior, configuration, or architecture changes**.
 
 ## Overview
 
@@ -23,7 +23,7 @@ Every project must contain at minimum:
 | **`CONTRIBUTING.md`**                 | Guides contributors on prerequisites, workflow, and standards                                               | Always                            | When prerequisites, workflow, or structure changes    |
 | **`CHANGELOG.md`**                    | Records all notable changes, organized by version                                                           | Always                            | See [Changelog Standard](#changelog-standard)         |
 | **`.chlog.yaml`**                     | Optional chlog configuration -- only to change one of chlog's defaults                                      | Only to override a default        | When an override changes (rarely)                     |
-| **`.changes/unreleased/`**            | One YAML changelog fragment per change, written by `chlog new`; marks the project as chlog                  | When the project uses chlog       | **Every change** (always)                             |
+| **`.changes/unreleased/`**            | One YAML changelog fragment per change, written by `chlog new`; marks the project as chlog                  | When the project uses chlog       | **Every change** ([exceptions](#automated-branches))  |
 | **`.github/copilot-instructions.md`** | AI assistant context for the project structure and workflows                                                | Always                            | When architecture, commands, or workflow changes      |
 
 **Templates are available for standardized project setup:**
@@ -59,6 +59,23 @@ all decide the same way: the fragment directory alone marks a project as a chlog
 configuration file is optional (see [Configuration](#configuration)). Keep the directory in Git
 with a `.changes/unreleased/.gitkeep`, so it survives a release that consumes every fragment.
 
+### Automated Branches
+
+These automated branches may go without an entry of their own, in either mode:
+
+- **`chore/config-and-docs-refresh`**, the documentation refresh, carries none: AutoBump releases any
+  project with a pending entry, so recording it would cut a release in which no code changed.
+- **`dependabot/*`** carries none: Dependabot cannot write one.
+- **`chore/autoupdate-*`** may rely on an entry already pending on the target branch: AutoUpdate
+  updates that one instead of repeating it.
+
+The refresh is exempt only while every file it changes is one that
+[config-automation](https://github.com/rios0rios0/config-automation) maintains: the root `README.md`
+and `.gitignore`; `CONTRIBUTING.md` at the root or in `.github/`, `.azuredevops/`, or `docs/`; any
+`AGENTS.md` or `CLAUDE.md`; `.github/copilot-instructions.md`; and the Markdown under
+`.claude/{agents,commands,rules,skills}/` and `.github/{agents,instructions,prompts,skills}/`. A
+refresh that touches anything else needs an entry, and so does a documentation change made by a person.
+
 ## Changelog with chlog
 
 [chlog](https://github.com/luizjhonata/chlog) is a single self-contained binary that compiles
@@ -72,7 +89,7 @@ but it is never a prerequisite. Either way the project itself never gains a Go d
 
 ### One Fragment per Change
 
-Every change writes its **own** YAML file under `.changes/unreleased/`:
+Every entry gets its **own** YAML file under `.changes/unreleased/`:
 
 ```bash
 chlog new --kind Added --body 'added JavaScript updater supporting npm, yarn, and pnpm projects'
@@ -193,11 +210,12 @@ The pending fragments become a version section at release time:
 
 The shared [`rios0rios0/pipelines`](https://github.com/rios0rios0/pipelines) basic-checks gate is
 chlog-aware: when the project uses chlog (see [Deciding Which Mode Applies](#deciding-which-mode-applies)),
-it requires a **new fragment** on an ordinary branch, and flips to requiring an updated
+it requires a **new fragment** on an ordinary branch (the exceptions are under
+[Automated Branches](#automated-branches)), and flips to requiring an updated
 `CHANGELOG.md` on a `chore/bump-*` (or `bump/*`) branch, where
 `chlog merge` has already consumed the fragments. No per-repository CI job is needed.
-`chlog hook install --local` runs the same check on every commit in a local clone, and `chlog check`
-runs it on demand.
+`chlog hook install --local` runs a simpler check on every commit in a local clone, and `chlog check`
+runs it on demand: it ignores the branch and accepts any pending fragment.
 
 ### AI Assistants
 
@@ -271,9 +289,9 @@ All in-progress changes go under `[Unreleased]`. When a release is cut:
 ### CI Enforcement
 
 With neither a `.changes/unreleased/` directory nor a chlog configuration file at the root, the
-basic-checks gate falls back to requiring that the PR touch `CHANGELOG.md`. A "CHANGELOG.md was NOT
-modified" failure therefore means the project is in this mode: add the entry under `[Unreleased]`
-rather than reaching for `chlog new`.
+basic-checks gate falls back to requiring that the PR touch `CHANGELOG.md`, with the same
+[exceptions](#automated-branches). A "CHANGELOG.md was NOT modified" failure therefore means the
+project is in this mode: add the entry under `[Unreleased]` rather than reaching for `chlog new`.
 
 ## Writing Rules
 

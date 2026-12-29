@@ -170,9 +170,11 @@ chore(refresh): refreshed configuration and documentation
   hand writes `chore(deps)` / `chore(bump)` for the same reason the bot does -- there is no ticket to
   reference. The reverse holds too: an automated branch carrying anything beyond its remit stops
   being an exempt change, so split that work out and give it a ticket.
-- **Only the ticket is waived.** The `type(SCOPE): message` format, simple past tense, the changelog
-  entry, the pull request, and review all still apply -- an automated PR is reviewed and merged like
-  any other.
+- **Only the ticket is waived here.** The `type(SCOPE): message` format, simple past tense, the pull
+  request, and review all still apply -- an automated PR is reviewed and merged like any other. The
+  changelog entry has its own exceptions -- see
+  [Automated Branches](Documentation-&-Change-Control.md#automated-branches) in the Documentation &
+  Change Control guide.
 - **Nothing else is exempt by default.** Other ticketless work either gets a ticket opened for it,
   or -- on a project with no ticket management system at all -- uses a short descriptive scope, as
   in `fix/input-mask` and `fix(input-mask): fixed the phone mask on paste`.
