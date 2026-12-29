@@ -113,7 +113,7 @@ List all documentation files you updated and summarize the entries added.
 ## Rules
 
 - Documentation and code ship as one unit -- never merge a PR without the corresponding documentation update
-- Every change gets a changelog entry. README and other docs are updated only when relevant
+- Every change gets a changelog entry, except on the branches listed under Automated Branches in the Documentation rule. README and other docs are updated only when relevant
 - **Check the mode before writing anything.** In a chlog repository, editing `CHANGELOG.md` by hand is wrong -- the file is generated. In a repository without chlog, `chlog new` is wrong -- there is nothing to compile the fragment
 - Do not duplicate the commit message verbatim -- write for humans, describing *what changed and why*
 - If the change is backward-incompatible, prefix the entry with `**BREAKING CHANGE:**` -- and in a chlog repository pass `--breaking` as well

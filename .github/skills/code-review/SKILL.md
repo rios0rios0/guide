@@ -108,8 +108,9 @@ This repository uses **chlog fragments**. `CHANGELOG.md` is generated and is nev
 hand.
 
 - Every change ships a fragment created with `chlog new --kind <Kind> --body '…'`, staged in
-  the **same commit** as the code. Kinds: `Added`, `Changed`, `Deprecated`, `Removed`,
-  `Fixed`, `Security`.
+  the **same commit** as the code, except on the
+  [automated branches](https://github.com/rios0rios0/guide/wiki/Documentation-&-Change-Control#automated-branches)
+  that need none. Kinds: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 - A backward-incompatible change to the public interface additionally carries `--breaking`.
   The kind alone never triggers a major bump.
 - A hand-edited `CHANGELOG.md`, or a code change with no fragment under
