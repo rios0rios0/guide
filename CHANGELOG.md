@@ -13,6 +13,21 @@ nothing.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-30
+
+### Changed
+
+- changed SonarQube Cloud to read the `*_test.go` files of the two Go programs as tests, through `.sonarcloud.properties`, so that a table of test cases no longer counts as duplicated production code
+- changed the changelog standard: the documentation refresh of `config-automation` (`chore/config-and-docs-refresh`) carries no entry while it changes only the files it maintains, because AutoBump releases any project with a pending entry; a documentation change made by a person still needs one; and the page now says what the `basic-checks` gate asks of `dependabot/*` and `chore/autoupdate-*`
+
+### Fixed
+
+- fixed the duplicated test code that failed the SonarCloud quality gate on `main`: the seven transformation tests of `generate-ai-rules` now share one loop, the link tests of `update-wiki` use compact rows, and both write a text that must stay unchanged only once, with the same cases and expected results as before
+
+### Security
+
+- restricted the `GITHUB_TOKEN` of the `sync-docs.yaml` workflow to `contents: read`, all it needs to check out the pages it compares, instead of the repository's default
+
 ## [0.8.0] - 2026-12-23
 
 ### Added
