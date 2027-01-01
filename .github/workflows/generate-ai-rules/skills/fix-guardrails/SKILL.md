@@ -50,17 +50,17 @@ make lint
 
 #### Gate 2: Test
 
-The full suite runs in the pipeline, never locally, so read the last finished run of the default branch:
+The full suite runs in the pipeline, never locally, so read the last finished run of the default branch. On GitHub, take the run of the workflow that holds the tests, because a release or review run can be newer and green:
 
 ```bash
-gh run list --branch <default-branch> --limit 5             # GitHub, then: gh run view <id> --log-failed
-az pipelines runs list --branch <default-branch> --top 5    # Azure DevOps
-glab ci list                                                # GitLab
+gh run list --branch <default-branch> --workflow <test-workflow> --limit 5    # GitHub, then: gh run view <id> --log-failed
+az pipelines runs list --branch <default-branch> --top 5                      # Azure DevOps
+glab ci list --ref <default-branch>                                           # GitLab
 ```
 
 - If that run is green, this gate passes.
 - If it is red, record the name and the error message of each failed test.
-- Run only those tests, by name, to reproduce them. The CI/CD rule shows how under Local Quality Gates.
+- Run only those tests, by name, to reproduce them, with a timeout of **5 minutes**. The CI/CD rule shows how under Local Quality Gates.
 
 #### Gate 3: SAST
 
