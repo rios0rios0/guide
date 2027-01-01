@@ -9,12 +9,6 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["make", "test"],
-    decision = "allow",
-    justification = "Testing through Makefile is the approved approach",
-)
-
-prefix_rule(
     pattern = ["make", "sast"],
     decision = "allow",
     justification = "SAST through Makefile is the approved approach",
@@ -51,6 +45,12 @@ prefix_rule(
 )
 
 prefix_rule(
+    pattern = ["make", "test"],
+    decision = "prompt",
+    justification = "The full test suite runs in the pipeline, never locally. Run only the tests of what changed, by name.",
+)
+
+prefix_rule(
     pattern = ["golangci-lint"],
     decision = "forbidden",
     justification = "Do not call golangci-lint directly; use `make lint` which loads the correct configuration through the pipelines repository scripts",
@@ -59,7 +59,7 @@ prefix_rule(
 prefix_rule(
     pattern = ["pytest"],
     decision = "forbidden",
-    justification = "Do not call pytest directly; use `make test` which loads the correct configuration through the pipelines repository scripts",
+    justification = "Do not call pytest directly; run the tests of what changed with `pdm run pytest <test files>`, and leave the full suite to the pipeline",
 )
 
 prefix_rule(
@@ -89,7 +89,7 @@ prefix_rule(
 prefix_rule(
     pattern = ["jest"],
     decision = "forbidden",
-    justification = "Do not call jest directly; use `make test` which loads the correct configuration through the pipelines repository scripts",
+    justification = "Do not call jest directly; run the tests of what changed with `yarn jest --coverage=false --runTestsByPath <test files>`, and leave the full suite to the pipeline",
 )
 
 prefix_rule(

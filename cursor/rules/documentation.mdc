@@ -606,9 +606,10 @@ development practices, refer to the **[Development Guide](https://github.com/rio
 5. Validate:
    ```bash
    make lint
-   make test
    make sast
    ```
+   Then run the tests of what you changed. The full test suite runs in the pipeline, not on your machine
+   ([how to run only some tests](https://github.com/rios0rios0/guide/wiki/CI-&-CD#local-quality-gates)).
 6. Record the change in the changelog.
    <!-- Projects that use chlog -- never edit CHANGELOG.md, which is generated from the fragments: -->
    ```bash

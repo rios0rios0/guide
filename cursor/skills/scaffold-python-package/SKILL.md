@@ -145,7 +145,7 @@ pdm add -dG dev black isort flake8 pytest loguru
 
 ### 8. Create Makefile
 
-The project Makefile must import from the shared [pipelines repository](https://github.com/rios0rios0/pipelines) and expose `lint`, `test`, and `sast` targets. Refer to the CI/CD rule for details. Always use `make lint` and `make test`, never invoke tools directly.
+The project Makefile must import from the shared [pipelines repository](https://github.com/rios0rios0/pipelines) and expose `lint`, `test`, and `sast` targets. Refer to the CI/CD rule for details. Always use `make lint` and `make sast`, never invoke linters or security tools directly.
 
 ## Key Rules
 
