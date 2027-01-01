@@ -434,6 +434,34 @@ func TestCodexRulesMatchDocumentedSASTTargets(t *testing.T) {
 	}
 }
 
+// The CI/CD page leaves the full test suite to the pipeline, so no rule may run it
+// unasked or send an agent to it.
+func TestCodexRulesLeaveTheFullTestSuiteToThePipeline(t *testing.T) {
+	// given
+	missing := map[string]bool{"make test": true, "pytest": true, "jest": true}
+
+	// when
+	rules := codexRules()
+
+	// then
+	for _, rule := range rules {
+		command := strings.Join(rule.Pattern, " ")
+		if !missing[command] {
+			continue
+		}
+		delete(missing, command)
+		if rule.Decision == "allow" {
+			t.Errorf("codexRules() should not allow `%s` unasked", command)
+		}
+		if strings.Contains(rule.Justification, "`make test`") {
+			t.Errorf("codexRules() should not send `%s` to `make test`, which runs the full test suite", command)
+		}
+	}
+	for command := range missing {
+		t.Errorf("codexRules() should have a rule for `%s`", command)
+	}
+}
+
 // documentedSASTTargets returns the per-tool SAST targets Life-Cycle/CI-&-CD.md lists.
 func documentedSASTTargets(t *testing.T) map[string]bool {
 	t.Helper()

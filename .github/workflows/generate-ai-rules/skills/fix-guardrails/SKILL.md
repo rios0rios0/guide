@@ -1,9 +1,9 @@
 ---
 name: fix-guardrails
-description: Fix all guardrail findings (make lint, make test, make sast) across repositories. Use when the user asks to fix linting errors, test failures, SAST findings, or run the full guardrail remediation workflow.
+description: Fix all guardrail findings (make lint, failing tests, make sast) across repositories. Use when the user asks to fix linting errors, test failures, SAST findings, or run the full guardrail remediation workflow.
 ---
 
-Fix all guardrail findings (`make lint`, `make test`, `make sast`) across one or more repositories. This is a complete, repeatable workflow: sync with main, run all guardrails, fix every finding, update documentation, commit following standards, push, and create PRs.
+Fix all guardrail findings (`make lint`, failing tests, `make sast`) across one or more repositories. This is a complete, repeatable workflow: sync with main, run all guardrails, fix every finding, update documentation, commit following standards, push, and create PRs.
 
 For guardrail tools, refer to the CI/CD rule and Security rule. For commit conventions, refer to the Git Flow rule. For changelog updates, refer to the Documentation rule.
 
@@ -50,13 +50,17 @@ make lint
 
 #### Gate 2: Test
 
+The full suite runs in the pipeline, never locally, so read the last finished run of the default branch. On GitHub, take the run of the workflow that holds the tests, because a release or review run can be newer and green:
+
 ```bash
-make test
+gh run list --branch <default-branch> --workflow <test-workflow> --limit 5    # GitHub, then: gh run view <id> --log-failed
+az pipelines runs list --branch <default-branch> --top 5                      # Azure DevOps
+glab ci list --ref <default-branch>                                           # GitLab
 ```
 
-- Timeout: **5 minutes**.
-- Record any failing test names and error messages.
-- NEVER invoke test runners directly. Always use `make test`.
+- If that run is green, this gate passes.
+- If it is red, record the name and the error message of each failed test.
+- Run only those tests, by name, to reproduce them, with a timeout of **5 minutes**. The CI/CD rule shows how under Local Quality Gates.
 
 #### Gate 3: SAST
 
@@ -194,7 +198,7 @@ After applying fixes, re-run **only the guardrails that originally failed**:
 
 ```bash
 make lint   # if lint had findings
-make test   # if tests were failing
+# if tests were failing: run them again by name, as in Gate 2
 make sast   # if SAST had findings
 ```
 
@@ -264,7 +268,7 @@ Use the detected vendor CLI (GitHub: `gh pr create`, Azure DevOps: `az repos pr 
 |------------------------------------------------|-------------------------------------------------------------------------------------------|
 | `git pull --rebase` fails                      | Print `FAIL(rebase conflict)`, restore branch, skip repo                                  |
 | `make lint` times out                          | Print `FAIL(lint timeout)`, skip repo                                                     |
-| `make test` times out                          | Print `FAIL(test timeout)`, skip repo                                                     |
+| A test run by name times out                   | Print `FAIL(test timeout)`, skip repo                                                     |
 | `make sast` times out                          | Print `FAIL(sast timeout)`, skip repo                                                     |
 | Build fails after fix                          | Diagnose and fix; if unresolvable, print `FAIL(build)`, restore branch, skip repo         |
 | Re-run still has findings after 2 fix attempts | Document unresolved items in PR description, proceed with commit                          |
