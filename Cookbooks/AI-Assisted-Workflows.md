@@ -82,11 +82,11 @@ Uncertainty → Knowledge → Strategy → Working Code → Validated Code
 **Constraints:**
 - Compare implementation against research findings -- did we implement what we discovered?
 - Check adherence to project conventions (Clean Architecture layers, BDD test structure, naming conventions)
-- Run validation tools (`make lint`, `make test`, `make sast`)
+- Run the local quality gates: `make lint`, `make sast`, and the tests of what changed
 
 **Activities:**
 - Verify that all plan tasks were completed
-- Run the full validation suite
+- Run the local quality gates, and leave the full test suite to the pipeline
 - Check for standards compliance (architecture, naming, testing patterns)
 - Identify follow-up work or iteration requirements
 
@@ -110,7 +110,7 @@ The RPI methodology complements the existing development standards:
 - **Research phase:** Verify that proposed changes follow Clean Architecture layer separation and dependency direction
 - **Plan phase:** Ensure the test strategy follows BDD patterns (`// given`, `// when`, `// then`) and uses the correct test doubles
 - **Implement phase:** Follow the operations vocabulary (`List`, `Get`, `Insert`, `Update`, `Delete`) and language-specific conventions
-- **Review phase:** Run `make lint`, `make test`, and `make sast` as defined in the CI/CD standards
+- **Review phase:** Run `make lint`, `make sast`, and the tests of what changed, as defined in the CI/CD standards
 
 ## Tips for Effective Use
 

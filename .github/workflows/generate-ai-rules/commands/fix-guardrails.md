@@ -1,4 +1,4 @@
-Fix all guardrail findings (`make lint`, `make test`, `make sast`) across one or more repositories. This command is a complete, repeatable workflow: sync with main, run all guardrails, fix every finding, update documentation, commit following standards, push, and create PRs.
+Fix all guardrail findings (`make lint`, failing tests, `make sast`) across one or more repositories. This command is a complete, repeatable workflow: sync with main, run all guardrails, fix every finding, update documentation, commit following standards, push, and create PRs.
 
 For guardrail tools, refer to the CI/CD rule and Security rule. For commit conventions, refer to the Git Flow rule. For changelog updates, refer to the Documentation rule.
 
@@ -49,13 +49,17 @@ make lint
 
 #### Gate 2: Test
 
+The full suite runs in the pipeline, never locally, so read the last finished run of the default branch:
+
 ```bash
-make test
+gh run list --branch <default-branch> --limit 5             # GitHub, then: gh run view <id> --log-failed
+az pipelines runs list --branch <default-branch> --top 5    # Azure DevOps
+glab ci list                                                # GitLab
 ```
 
-- Timeout: **5 minutes**.
-- Record any failing test names and error messages.
-- NEVER invoke test runners directly. Always use `make test`.
+- If that run is green, this gate passes.
+- If it is red, record the name and the error message of each failed test.
+- Run only those tests, by name, to reproduce them. The CI/CD rule shows how under Local Quality Gates.
 
 #### Gate 3: SAST
 
@@ -193,7 +197,7 @@ After applying fixes, re-run **only the guardrails that originally failed**:
 
 ```bash
 make lint   # if lint had findings
-make test   # if tests were failing
+# if tests were failing: run them again by name, as in Gate 2
 make sast   # if SAST had findings
 ```
 
@@ -318,12 +322,12 @@ glab mr create \
 
 ## Guardrails resolved
 - [x] `make lint` -- <N findings fixed / already passing>
-- [x] `make test` -- <N tests fixed / already passing>
+- [x] Tests -- <N tests fixed / already passing>
 - [x] `make sast` -- <N findings fixed / already passing>
 
 ## Test plan
 - [ ] Verify `make lint` passes with 0 findings
-- [ ] Verify `make test` passes with 0 failures
+- [ ] Verify the tests pass in the pipeline
 - [ ] Verify `make sast` passes with 0 findings
 ```
 
@@ -354,7 +358,7 @@ When `$ARGUMENTS` contains **N repositories**:
 |------------------------------------------------|-------------------------------------------------------------------------------------------|
 | `git pull --rebase` fails                      | Print `FAIL(rebase conflict)`, restore branch, skip repo                                  |
 | `make lint` times out                          | Print `FAIL(lint timeout)`, skip repo                                                     |
-| `make test` times out                          | Print `FAIL(test timeout)`, skip repo                                                     |
+| A test run by name times out                   | Print `FAIL(test timeout)`, skip repo                                                     |
 | `make sast` times out                          | Print `FAIL(sast timeout)`, skip repo                                                     |
 | Build fails after fix                          | Diagnose and fix; if unresolvable, print `FAIL(build)`, restore branch, skip repo         |
 | Re-run still has findings after 2 fix attempts | Document unresolved items in PR description, proceed with commit                          |

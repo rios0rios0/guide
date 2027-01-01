@@ -90,7 +90,7 @@ Group related fixes together. Do not make unrelated changes.
 Run the relevant verification commands based on what failed:
 
 - If lint failed: run `make lint` (or the project's lint command)
-- If tests failed: run `make test` (or the project's test command)
+- If tests failed: run those tests by name, as the CI/CD rule shows under Local Quality Gates. The full suite runs in the pipeline, never locally
 - If build failed: run `make build` (or the project's build command)
 - If SAST failed: run `make sast` (or the specific SAST tool)
 - If SCA failed: re-run the language's scanner the way the pipelines repository runs it (for Go, its `global/scripts/languages/golang/govulncheck/run.sh`, then read `build/reports/govulncheck/govulncheck.json`, since its exit code ignores findings)

@@ -103,9 +103,8 @@ type CodexRule struct {
 // CI/CD, security, and Git Flow guidelines.
 func codexRules() []CodexRule {
 	return []CodexRule{
-		// Enforce Makefile targets (CI/CD: "Never call tool binaries directly")
+		// Enforce Makefile targets (CI/CD: "Never call linters or security tools directly")
 		{Pattern: []string{"make", "lint"}, Decision: "allow", Justification: "Linting through Makefile is the approved approach"},
-		{Pattern: []string{"make", "test"}, Decision: "allow", Justification: "Testing through Makefile is the approved approach"},
 		{Pattern: []string{"make", "sast"}, Decision: "allow", Justification: "SAST through Makefile is the approved approach"},
 		{Pattern: []string{"make", "semgrep"}, Decision: "allow", Justification: "SAST through Makefile is the approved approach"},
 		{Pattern: []string{"make", "hadolint"}, Decision: "allow", Justification: "SAST through Makefile is the approved approach"},
@@ -113,18 +112,22 @@ func codexRules() []CodexRule {
 		{Pattern: []string{"make", "gitleaks"}, Decision: "allow", Justification: "SAST through Makefile is the approved approach"},
 		{Pattern: []string{"make", "checkov"}, Decision: "allow", Justification: "SAST through Makefile is the approved approach"},
 
+		// The full test suite runs in the pipeline. This asks instead of forbidding, because the
+		// prefix also matches a run by name, such as `make test ONLY=<names>`.
+		{Pattern: []string{"make", "test"}, Decision: "prompt", Justification: "The full test suite runs in the pipeline, never locally. Run only the tests of what changed, by name."},
+
 		// Forbid direct linter/test runner invocation — Go
 		{Pattern: []string{"golangci-lint"}, Decision: "forbidden", Justification: "Do not call golangci-lint directly; use `make lint` which loads the correct configuration through the pipelines repository scripts"},
 
 		// Forbid direct linter/test runner invocation — Python
-		{Pattern: []string{"pytest"}, Decision: "forbidden", Justification: "Do not call pytest directly; use `make test` which loads the correct configuration through the pipelines repository scripts"},
+		{Pattern: []string{"pytest"}, Decision: "forbidden", Justification: "Do not call pytest directly; run the tests of what changed with `pdm run pytest <test files>`, and leave the full suite to the pipeline"},
 		{Pattern: []string{"black"}, Decision: "forbidden", Justification: "Do not call black directly; use `make lint` which loads the correct configuration through the pipelines repository scripts"},
 		{Pattern: []string{"ruff"}, Decision: "forbidden", Justification: "Do not call ruff directly; use `make lint` which loads the correct configuration through the pipelines repository scripts"},
 
 		// Forbid direct linter/test runner invocation — JavaScript/TypeScript
 		{Pattern: []string{"eslint"}, Decision: "forbidden", Justification: "Do not call eslint directly; use `make lint` which loads the correct configuration through the pipelines repository scripts"},
 		{Pattern: []string{"prettier"}, Decision: "forbidden", Justification: "Do not call prettier directly; use `make lint` which loads the correct configuration through the pipelines repository scripts"},
-		{Pattern: []string{"jest"}, Decision: "forbidden", Justification: "Do not call jest directly; use `make test` which loads the correct configuration through the pipelines repository scripts"},
+		{Pattern: []string{"jest"}, Decision: "forbidden", Justification: "Do not call jest directly; run the tests of what changed with `yarn jest --coverage=false --runTestsByPath <test files>`, and leave the full suite to the pipeline"},
 
 		// Forbid direct linter/test runner invocation — Java
 		{Pattern: []string{"checkstyle"}, Decision: "forbidden", Justification: "Do not call checkstyle directly; use `make lint` which loads the correct configuration through the pipelines repository scripts"},
